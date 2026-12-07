@@ -144,6 +144,15 @@ function TriagePanel({
     setError(''); setSaved(false); setBusy(true)
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     try {
+      let duplicateOfId: number | undefined
+      if (f.status === 'duplicate') {
+        const match = /^(?:LAN-)?([0-9]+)$/.exec((f.duplicateOf ?? '').trim())
+        const id = match ? Number(match[1]) : NaN
+        if (!Number.isSafeInteger(id) || id <= 0) {
+          throw new Error('Enter a positive item number, e.g. 12 or LAN-12.')
+        }
+        duplicateOfId = id
+      }
       await update({
         data: {
           id: item.id,
@@ -152,7 +161,7 @@ function TriagePanel({
           type: f.type as never,
           productId: Number(f.productId),
           ownerId: f.ownerId || null,
-          duplicateOfId: f.status === 'duplicate' ? Number(String(f.duplicateOf).replace(/\D/g, '')) || null : undefined,
+          duplicateOfId,
           responseNote: f.responseNote || null,
         },
       })

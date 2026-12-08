@@ -32,6 +32,9 @@ tools:
   edit: false
   github:
     mode: local
+    # Reviewing a PR requires reading untrusted diffs and files at pinned SHAs.
+    allowed-repos: [lirantal/lantern-app]
+    min-integrity: none
     toolsets: [repos, pull_requests]
     allowed: [pull_request_read, get_file_contents]
 jobs:
